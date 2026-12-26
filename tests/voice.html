@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><title>목소리 재기</title><pre id="o">재는 중</pre>
+<script type="module">
+// 목소리 크기·밝기를 숫자로 재기 (게임을 켜지 않고 소리만)
+import { Sound } from '/js/audio.js';
+async function rend(fn, len = 5) {
+  const c = new OfflineAudioContext(1, 44100 * len, 44100), s = new Sound(), n = 88200; s.ctx = c; s.master = c.createGain(); s.master.connect(c.destination); s.white = c.createBuffer(1, n, 44100); const w = s.white.getChannelData(0); for (let i = 0; i < n; i++) w[i] = Math.random() * 2 - 1; s.brown = s.white;
+  s.shaper = c.createWaveShaper(); const cv = new Float32Array(1024); for (let i = 0; i < 1024; i++) cv[i] = Math.tanh((i / 512 - 1) * 6); s.shaper.curve = cv; s.shaper.connect(s.master);
+  const r = fn(s), b = (await c.startRendering()).getChannelData(0), env = []; let pk = 0, d = 0, t = 0; for (let i = 0; i < b.length; i += 2205) { let q = 0; for (let k = i; k < Math.min(b.length, i + 2205); k++) { q += b[k] * b[k]; pk = Math.max(pk, Math.abs(b[k])); } env.push(Math.sqrt(q / 2205)); } for (let i = 1; i < b.length; i++) { d += (b[i] - b[i - 1]) ** 2; t += b[i] ** 2; }
+  const a = env.filter(v => v > .004); return { r, pk: +pk.toFixed(3), rms: +Math.sqrt(a.reduce((x, v) => x + v * v, 0) / (a.length || 1)).toFixed(3), bright: +Math.sqrt(d / t).toFixed(3), env: env.slice(0, 76).map(v => Math.min(9, v / Math.max(...env) * 9.9 | 0)).join('') };
+}
+const old = (s) => { const t = s.t, c = s.ctx, out = s.gain(.32, s.shaper), hs = s.src(s.white, true), o = c.createOscillator(), br = s.src(s.white, true), mx = s.gain(1); hs.connect(s.gain(.05, out)); o.type = 'sawtooth'; o.frequency.value = 230; o.connect(s.gain(.4, mx)); br.connect(s.gain(.5, mx)); for (const [f, q] of [[700, 5], [1300, 7], [2600, 9]]) { const b = s.filt('bandpass', f, q); mx.connect(b); b.connect(s.gain(.9, out)); } for (const x of [hs, o, br]) { x.start(t); x.stop(t + 3.6); } };
+const L = { '옛 방식': old, '교장': s => s.voice(3.6, .6, .26, 1, '하람이 보고서, 원본이 아직 남아 있습니까?'), '교사': s => s.voice(3.6, 1.05, .26, 1, '네. 성적처리실 컴퓨터에 그대로 있어요.'), '서연': s => s.voice(3.8, 1.12, .28, 1, '엄마, 나 서연이야. 아직 학교야.'), '하람': s => s.voice(5, .72, .3, 1, '녹음 되나? 어, 된다. 난간에 타이머 카메라 세워 놨어.'), '아이': s => s.voice(1.6, 2.1, .22), '마이크': s => s.voice(3.4, .62, .25, 4), '버튼': s => s.beep(900, .13, .07), '심장': s => s.heart(.6), '발소리': s => s.step(.28) };
+const o = []; for (const k in L) o.push(k + ' ' + JSON.stringify(await rend(L[k]))); document.getElementById('o').textContent = o.join('\n');
+</script>

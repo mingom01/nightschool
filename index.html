@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>야간자율학습</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; color: #d8d2bc; font-family: 'Galmuri11', 'Galmuri9', monospace; user-select: none; }
+  #view canvas { display: block; width: 100vw; height: 100vh; image-rendering: pixelated; }
+  .full { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  #loading { display: flex; background: #000; font-size: 14px; color: #777; }
+  #hud { display: none; position: fixed; inset: 0; pointer-events: none; }
+  #obj { position: absolute; left: 18px; top: 16px; font-size: 13px; color: #cfc6a8; text-shadow: 2px 2px 0 #000; }
+  #obj::before { content: '■ '; color: #8a2222; }
+  #code { position: absolute; left: 18px; top: 38px; font-size: 13px; color: #b04040; text-shadow: 2px 2px 0 #000; letter-spacing: 2px; }
+  #dot { position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px; background: #d8d2bc; }
+  #prompt { position: absolute; left: 0; right: 0; text-align: center; top: calc(50% + 26px); font-size: 13px; color: #e8e2cc; text-shadow: 2px 2px 0 #000; }
+  #sub { position: absolute; left: 0; right: 0; text-align: center; bottom: 70px; font-size: 16px; color: #e8e2cc; text-shadow: 2px 2px 0 #000, 0 0 8px #000; transition: opacity .6s; }
+  #room { position: absolute; left: 0; right: 0; text-align: center; top: 18px; font-size: 14px; letter-spacing: 6px; color: #9a9480; text-shadow: 2px 2px 0 #000; transition: opacity 1s; opacity: 0; }
+  .bar { position: absolute; left: 18px; width: 120px; height: 8px; border: 2px solid #3a362e; background: #0c0b0a; }
+  .bar i { display: block; height: 100%; background: #cfc9a8; }
+  #batBox { bottom: 18px; } #staBox { bottom: 34px; } #sta { background: #6a8a9a !important; }
+  .lbl { position: absolute; left: 146px; font-size: 10px; color: #6a6454; }
+  #crouchI { position: absolute; left: 18px; bottom: 52px; font-size: 11px; color: #8d8872; display: none; }
+  #unlockBox { position: absolute; left: 50%; top: calc(50% + 50px); width: 200px; margin-left: -100px; height: 10px; border: 2px solid #6a6454; display: none; }
+  #unlock { height: 100%; background: #c8a040; }
+  #slits { position: fixed; inset: 0; pointer-events: none; display: none;
+    background: repeating-linear-gradient(180deg, #000 0 26px, rgba(0,0,0,.25) 26px 34px, #000 34px 60px),
+                linear-gradient(90deg, #000 0 22%, transparent 34% 66%, #000 78%); background-blend-mode: normal; }
+  #note { background: rgba(0,0,0,.72); z-index: 5; }
+  .paper { width: min(480px, 90vw); background: #d8d2bc; color: #2a241c; padding: 26px 30px; text-align: left; font-size: 13px; line-height: 1.9; border: 3px solid #2a241c; box-shadow: 6px 6px 0 #000; position: relative; }
+  .paper h3 { margin: 0 0 12px; font-size: 14px; border-bottom: 2px dashed #8a806a; padding-bottom: 8px; }
+  .paper b { color: #8a1a1a; font-size: 1.15em; }
+  .paper .x { position: absolute; right: 12px; bottom: 8px; font-size: 10px; color: #7a705a; }
+  #keypad { background: rgba(0,0,0,.6); z-index: 5; }
+  .kp { background: #1a1a1c; border: 3px solid #3a3a3e; padding: 18px; box-shadow: 6px 6px 0 #000; }
+  #kpScreen { background: #0e1a0e; color: #6fd06f; font-size: 22px; letter-spacing: 6px; padding: 10px; margin-bottom: 14px; text-align: center; border: 2px solid #000; min-width: 200px; }
+  #kpKeys { display: grid; grid-template-columns: repeat(3, 56px); gap: 8px; justify-content: center; }
+  #kpKeys div { height: 44px; background: #444448; border: 2px solid #5a5a60; border-bottom-color: #222; border-right-color: #222; color: #ddd; font-size: 18px; display: flex; align-items: center; justify-content: center; }
+  #kpKeys div.on { background: #6fd06f; color: #000; }
+  .kp .h { margin-top: 12px; font-size: 11px; color: #777; text-align: center; }
+  #map { background: rgba(0,0,0,.55); z-index: 4; pointer-events: none; }
+  #mapCv { width: min(94vw, 1100px, calc(84vh * 1.9)); image-rendering: pixelated; border: 3px solid #2a241c; box-shadow: 6px 6px 0 #000; }
+  #map .mh { margin-top: 10px; font-size: 11px; color: #8d8872; }
+  #pause { background: rgba(0,0,0,.7); z-index: 8; cursor: pointer; font-size: 18px; }
+  #pause small { font-size: 12px; color: #777; margin-top: 10px; }
+  #dead { background: #000; z-index: 9; cursor: pointer; }
+  #dead h2 { font-size: 44px; letter-spacing: 16px; color: #8a1a1a; margin: 0 0 20px; text-shadow: 3px 3px 0 #2a0000; }
+  #dead p { color: #777; font-size: 13px; }
+  #end { background: #000; z-index: 9; cursor: pointer; }
+  #end h2 { font-size: 40px; letter-spacing: 14px; color: #cfc6a8; margin: 0 0 14px; }
+  #end p { color: #888; font-size: 13px; line-height: 2; }
+  #end .last { color: #8a2222; margin-top: 30px; }
+</style>
+</head>
+<body data-ch="1">
+<div id="view"></div>
+<div id="slits"></div>
+
+<div id="hud">
+  <div id="room"></div>
+  <div id="obj"></div>
+  <div id="code"></div>
+  <div id="dot"></div>
+  <div id="prompt"></div>
+  <div id="sub"></div>
+  <div id="unlockBox"><div id="unlock"></div></div>
+  <div id="crouchI">[ 웅크림 ]</div>
+  <div class="bar" id="staBox"><i id="sta"></i></div><div class="lbl" style="bottom:34px">숨</div>
+  <div class="bar" id="batBox"><i id="bat"></i></div><div class="lbl" style="bottom:18px">배터리</div>
+</div>
+
+<div id="loading" class="full"></div>
+
+<div id="title" class="full"></div>
+
+<div id="note" class="full"><div class="paper"><h3 id="noteTitle"></h3><div id="noteBody"></div><div class="x">[E] 닫기</div></div></div>
+
+<div id="keypad" class="full"><div class="kp">
+  <div id="kpScreen">_ _ _ _</div>
+  <div id="kpKeys"><div data-k="1">1</div><div data-k="2">2</div><div data-k="3">3</div><div data-k="4">4</div><div data-k="5">5</div><div data-k="6">6</div><div data-k="7">7</div><div data-k="8">8</div><div data-k="9">9</div><div>*</div><div data-k="0">0</div><div>#</div></div>
+  <div class="h">숫자키로 입력 · [E] 닫기<br>틀리면 소리가 난다</div>
+</div></div>
+
+<div id="map" class="full"><canvas id="mapCv"></canvas><div class="mh">학교 안내도 · M / Tab 에서 손을 떼면 닫힘</div></div>
+
+<div id="pause" class="full">일시정지<small>클릭해서 계속</small></div>
+<div id="dead" class="full"><h2>잡혔다</h2><p>[E] 또는 클릭하면 다시 눈을 뜬다</p></div>
+<div id="end" class="full">
+  <h2>탈출했다</h2>
+  <p id="endTime"></p>
+  <p>새벽 공기가 차갑다. 뒤돌아보지 말자.</p>
+  <p class="last">2층 3반 교실 창문에 누군가 서 있다.</p>
+  <p style="margin-top:30px;color:#555">클릭해서 다시 하기</p>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
