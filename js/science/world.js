@@ -19,7 +19,7 @@ function add(kind, x, y, z, label, data = {}) {
   inter.push(o); return o;
 }
 function plane(parent, mat, w, h, x, y, z, rotY = 0, rotX = 0) {
-  if (!mat.polygonOffset) { mat.polygonOffset = true; mat.polygonOffsetFactor = -2; mat.polygonOffsetUnits = -4; }
+  if (!mat.polygonOffset) { mat.polygonOffset = true; mat.polygonOffsetFactor = 0; mat.polygonOffsetUnits = -6; }
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
   m.position.set(x, y, z); m.rotation.set(rotX, rotY, 0, 'YXZ'); m.receiveShadow = true; parent.add(m); return m;
 }
@@ -717,7 +717,7 @@ function frame(r, front0) {
       const low = h < .6, T = low ? .04 : .035, top = key === 'wood' ? 'wood' : key, L = low ? .05 : .04, ix = da / 2 - .06, iz = ds / 2 - .06, long = Math.max(da, ds), ld = da >= ds, nl = Math.max(2, Math.round(long / 1.9) + 1);
       this.raw(top, a, s, h - T / 2, da, T, ds); this.raw('legs', a, s, h - T - .02, da - .08, .035, ds - .08);
       for (let k = 0; k < nl; k++) for (const q of [-1, 1]) { const u = -1 + 2 * k / (nl - 1); this.raw(low ? top : 'legs', a + (ld ? u : q) * ix, s + (ld ? q : u) * iz, (h - T) / 2, L, h - T, L); }
-      if (key === 'deskTop' && !low && Math.min(da, ds) < .95 && long < 1.7) { const e = long / 2 - .24; this.raw('gray', a + (ld ? e : 0), s + (ld ? 0 : e), .36, ld ? .4 : da - .1, .6, ld ? ds - .1 : .4); for (const y of [.2, .4, .58]) { this.raw('dark', a + (ld ? e : 0), s + (ld ? 0 : e), y, ld ? .405 : da - .09, .012, ld ? ds - .09 : .405); } this.raw('gray', a + (ld ? -.1 : 0), s + (ld ? 0 : -.1), .5, ld ? long - .55 : .02, .36, ld ? .02 : long - .55); }
+      if (key === 'deskTop' && !low && Math.min(da, ds) < .95 && long < 1.7) { const e = long / 2 - .25; this.raw('gray', a + (ld ? e : 0), s + (ld ? 0 : e), .36, ld ? .4 : da - .1, .6, ld ? ds - .1 : .4); for (const y of [.2, .4, .58]) { this.raw('dark', a + (ld ? e : 0), s + (ld ? 0 : e), y, ld ? .41 : da - .09, .012, ld ? ds - .09 : .41); } this.raw('gray', a + (ld ? -.1 : 0), s + (ld ? 0 : -.1), .5, ld ? long - .55 : .02, .36, ld ? .02 : long - .55); }
       if (key === 'wood' && h > .8) { this.raw('wood', a, s, .22, da - .16, .03, ds - .16); }
     },
     // 교탁: 앞판·옆판에 비스듬한 상판, 뒤는 비어 있음
@@ -1109,7 +1109,7 @@ const FURN = {
     F.solid('files', F.A - 0.3, F.S - 0.8, 1.0, 0.5, 2.0, 1.2);
   },
   lecture(F) {
-    F.plane(new THREE.MeshLambertMaterial({ color: 0xdedcd4 }), Math.min(F.S - 3, 7), 3.0 * 0.62, 0.05, F.S / 2, 1.75);
+    F.plane(new THREE.MeshLambertMaterial({ color: 0xdedcd4 }), Math.min(F.S - 3, 7), 3.0 * 0.62, 0.065, F.S / 2, 1.75);
     F.solid('wood', 1.6, F.S - 2.0, 0.55, 0.6, 1.1, 0.8);
     for (let a = 3.5; a < F.A - 0.8; a += 1.25) for (let s = 1.3; s < F.S - 1.0; s += 0.7) if (Math.abs(s - F.S / 2) > 0.6) { F.chair(a, s, 0, rnd() < 0.03); }
     for (let a = 3.0; a < F.A - 0.8; a += 1.25) for (const sc of [(F.S / 2 - 0.6 + 1.0) / 2, (F.S / 2 + 0.6 + F.S - 1.0) / 2]) F.box('deskWhite', a, sc, 0.72, 0.4, 0.04, F.S / 2 - 1.8);
@@ -1127,7 +1127,7 @@ const FURN = {
       F.solid('deskWhite', a, s, 0.38, 0.8, 0.76, 2.0);
       for (const ds of [-0.5, 0.5]) { F.box('monitor', a - 0.15, s + ds, 1.0, 0.06, 0.4, 0.5); F.chair(a + 0.65, s + ds, 0); }
     }
-    F.box('tv', 0.08, F.S / 2, 2.1, 0.1, 0.9, 1.6);
+    F.box('tv', 0.08, F.S / 2, 2.1, 0.13, 0.9, 1.6);
   },
   aiRoom(F) {
     F.plane(boardTex(['학습률 낮춰 보기', '로봇 2호 왼쪽 바퀴 이상함', '!대회 2주 남음']), 3.2, 1.1, 0.03, F.S / 2, 1.5);
@@ -1151,7 +1151,7 @@ const FURN = {
     F.plane(boardTex(['12/19 성적 마감', '19일 회의 2층으로 바뀜', '!천문대 당분간 출입 금지']), 2.6, 1.0, 0.03, 2.2, 1.6);
     if (o.bc) {
       // 방송 장비 코너 (교무실 안쪽): 조정 콘솔 + 앰프 랙 + 마이크
-      F.solid('dark', F.A - 0.45, F.S - 2.0, 0.45, 0.8, 0.9, 2.6);
+      F.solid('dark', F.A - 0.45, F.S - 2.06, 0.45, 0.8, 0.9, 2.5);
       for (let s = F.S - 3.1; s < F.S - 0.8; s += 0.65) F.box('panel', F.A - 0.55, s, 0.98, 0.55, 0.12, 0.55);
       F.solid('rack', F.A - 0.35, F.S - 0.45, 0.9, 0.6, 1.8, 0.6);
       F.box('legs', F.A - 0.75, F.S - 2.0, 1.12, 0.02, 0.36, 0.02); F.box('dark', F.A - 0.75, F.S - 2.0, 1.32, 0.06, 0.1, 0.06);
@@ -1215,7 +1215,7 @@ const FURN = {
       const [x, z] = F.P(a, s); B.box('yellow', x, F.b + 1.0, z, 0.25, 0.2, 0.25); B.box('yellow', x, F.b + 1.3, z, 0.12, 0.5, 0.12, F.th + 0.5);
       const [x2, z2] = F.P(a + 0.25, s - 0.15); B.box('yellow', x2, F.b + 1.55, z2, 0.5, 0.1, 0.1, F.th + 0.5); B.box('dark', x2, F.b + 1.45, z2, 0.08, 0.15, 0.08);
     }
-    for (const s of [1.4, F.S - 1.4]) { F.solid('white', 5.6, s, 0.8, 1.3, 1.6, 1.4); F.box('glass', 4.94, s, 1.0, 0.02, 0.7, 1.0); F.box('dark', 4.94, s + 0.5, 1.4, 0.02, 0.25, 0.25); }
+    for (const s of [1.4, F.S - 1.4]) { F.solid('white', 5.6, s, 0.8, 1.3, 1.6, 1.4); F.box('glass', 4.94, s, 1.0, 0.02, 0.7, 1.0); F.box('dark', 4.94, s + 0.5, 1.4, 0.032, 0.25, 0.25); }
     F.solid('panel', F.A - 0.35, F.S / 2, 1.0, 0.6, 2.0, 2.4);
     for (let k = 0; k < 4; k++) F.box('monitor', F.A - 0.7, F.S / 2 - 0.9 + k * 0.6, 1.4, 0.04, 0.35, 0.5);
     F.solid('deskWhite', 6.4, F.S / 2, 0.38, 0.8, 0.76, 2.0); F.chair(7.1, F.S / 2 - 0.5, 0); F.chair(7.1, F.S / 2 + 0.5, 0);
@@ -1376,7 +1376,7 @@ function bridgeProps(r, main) {
     B.box('paper', x + .1, b + .755, zm - .6, .21, .006, .3, .2); B.box('white', x - .15, b + .8, zm + .9, .08, .1, .08); B.box('books', x + .12, b + .78, z0 + .7, .2, .06, .26, .3); }
   // 동쪽: 창을 보고 앉는 나무 바 탁자와 높은 의자, 끝에는 흰 수납장
   { const x = r.x1 - .3, z0 = r.z0 + 1.1, z1 = r.z1 - 1.1, zm = (z0 + z1) / 2; B.box('pine', x, b + 1.03, zm, .5, .05, z1 - z0); B.box('white', x + .2, b + .5, zm, .04, 1, z1 - z0 - .1); for (const q of [z0 + .1, zm, z1 - .1]) B.box('white', x, b + .5, q, .42, 1, .05); addCollider(f, x - .25, z0, r.x1, z1);
-    for (let k = 0; k < 5; k++) { const z = z0 + (z1 - z0) * (k + .5) / 5, sx = x - .52 - (k === 3 ? .15 : 0); B.box('stoolW', sx, b + .72, z, .34, .05, .34); B.box('stoolW', sx - .17, b + .92, z, .03, .22, .34); for (const [p, q] of [[-.14, -.14], [.14, -.14], [-.14, .14], [.14, .14]]) B.box('dark', sx + p, b + .35, z + q, .03, .7, .03); for (const q of [-.14, .14]) B.box('dark', sx, b + .28, z + q, .28, .025, .025); B.box('dark', sx - .17, b + .8, z, .03, .16, .28); }
+    for (let k = 0; k < 5; k++) { const z = z0 + (z1 - z0) * (k + .5) / 5, sx = x - .52 - (k === 3 ? .15 : 0); B.box('stoolW', sx, b + .72, z, .34, .05, .34); B.box('stoolW', sx - .17, b + .92, z, .03, .22, .34); for (const [p, q] of [[-.14, -.14], [.14, -.14], [-.14, .14], [.14, .14]]) B.box('dark', sx + p, b + .35, z + q, .03, .7, .03); for (const q of [-.14, .14]) B.box('dark', sx, b + .28, z + q, .28, .025, .025); B.box('dark', sx - .17, b + .8, z, .02, .16, .28); }
     B.box('white', x, b + .55, r.z0 + .5, .55, 1.1, .8); B.box('dark', x - .278, b + .55, r.z0 + .5, .004, 1.04, .012); addCollider(f, x - .28, r.z0 + .1, r.x1, r.z0 + .9); }
   planter(f, r.x0 + .5, r.z1 - .5); planter(f, r.x0 + .5, r.z0 + .4); if (!main) planter(f, r.x1 - .5, r.z1 - .5);
   if (main) { for (const [z, a] of [[r.z0 + .1, 0], [r.z1 - .1, Math.PI]]) exitOver(f, cx, z, a); tactile(f, cx, mz(53) + .55); tactile(f, cx, mz(50.5) + .5); exitOver(f, cx, mz(53) + .1, 0); }

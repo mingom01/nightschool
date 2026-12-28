@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>싼 방</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; color: #d8d2bc; font-family: 'Galmuri11', 'Galmuri9', monospace; user-select: none; }
+  #view canvas { display: block; width: 100vw; height: 100vh; image-rendering: pixelated; }
+  .full { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  #loading { display: flex; background: #000; font-size: 14px; color: #777; }
+  #hud { display: none; position: fixed; inset: 0; pointer-events: none; }
+  #obj { position: absolute; left: 18px; top: 16px; font-size: 13px; color: #cfc6a8; text-shadow: 2px 2px 0 #000; }
+  #obj::before { content: '■ '; color: #8a2222; }
+  #dot { position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px; background: #d8d2bc; }
+  #prompt { position: absolute; left: 0; right: 0; text-align: center; top: calc(50% + 26px); font-size: 13px; color: #e8e2cc; text-shadow: 2px 2px 0 #000; }
+  #sub { position: absolute; left: 0; right: 0; text-align: center; bottom: 70px; font-size: 16px; color: #e8e2cc; text-shadow: 2px 2px 0 #000, 0 0 8px #000; transition: opacity .6s; }
+  #crouchI { position: absolute; left: 18px; bottom: 52px; font-size: 11px; color: #8d8872; display: none; }
+  #unlockBox { position: absolute; left: 50%; top: calc(50% + 50px); width: 200px; margin-left: -100px; height: 10px; border: 2px solid #6a6454; display: none; }
+  #unlock { height: 100%; background: #c8a040; }
+  #note { background: rgba(0,0,0,.72); z-index: 5; }
+  .paper { width: min(480px, 90vw); background: #d8d2bc; color: #2a241c; padding: 26px 30px; text-align: left; font-size: 13px; line-height: 1.9; border: 3px solid #2a241c; box-shadow: 6px 6px 0 #000; position: relative; }
+  .paper h3 { margin: 0 0 12px; font-size: 14px; border-bottom: 2px dashed #8a806a; padding-bottom: 8px; }
+  .paper b { color: #8a1a1a; font-size: 1.15em; }
+  .paper .x { position: absolute; right: 12px; bottom: 8px; font-size: 10px; color: #7a705a; }
+  #pause { background: rgba(0,0,0,.7); z-index: 8; cursor: pointer; font-size: 18px; }
+  #pause small { font-size: 12px; color: #777; margin-top: 10px; }
+  #dead { background: #000; z-index: 9; cursor: pointer; }
+  #dead h2 { font-size: 38px; letter-spacing: 6px; color: #8a1a1a; margin: 0 0 20px; text-shadow: 3px 3px 0 #2a0000; }
+  #dead p { color: #777; font-size: 13px; }
+  #end { background: #000; z-index: 9; cursor: pointer; }
+  #end h2 { font-size: 40px; letter-spacing: 14px; color: #cfc6a8; margin: 0 0 14px; }
+  #end p { color: #888; font-size: 13px; line-height: 2; }
+  #end .last { color: #8a2222; margin-top: 30px; }
+</style>
+</head>
+<body data-ch="5">
+<div id="view"></div>
+
+<div id="hud">
+  <div id="obj"></div>
+  <div id="dot"></div>
+  <div id="prompt"></div>
+  <div id="sub"></div>
+  <div id="unlockBox"><div id="unlock"></div></div>
+  <div id="crouchI">[ 웅크림 ]</div>
+</div>
+
+<div id="loading" class="full"></div>
+
+<div id="title" class="full"></div>
+
+<div id="note" class="full"><div class="paper"><h3 id="noteTitle"></h3><div id="noteBody"></div><div class="x">[E] 닫기</div></div></div>
+
+<div id="pause" class="full">일시정지<small>클릭해서 계속</small></div>
+<div id="dead" class="full"><h2></h2><p>[E] 또는 클릭하면 다시 침대에서 시작</p></div>
+<div id="end" class="full">
+  <h2>싼 방</h2>
+  <p id="endA"></p>
+  <p id="endB"></p>
+  <p id="endC"></p>
+  <p class="last" id="endD"></p>
+  <p style="margin-top:30px;color:#777">5장 끝 · 클릭해서 처음 화면으로</p>
+</div>
+
+<script type="module" src="js/room/main.js"></script>
+</body>
+</html>

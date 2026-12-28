@@ -4,6 +4,8 @@ export const CHAPTERS = [
   { n: 1, name: '야간자율학습', file: 'index.html', key: 'nightschool_save_v2', at: (f) => ['', '빈 교실', '시청각실의 열쇠', '약품장', '푸른 발자국', '13번 사물함', '전기가 들어오면', '기억 조각', '옥상'][f.chapter || 1] },
   { n: 2, name: '별이 지는 학교', file: 'science.html', key: 'nightschool_ch2', at: (f) => f.actName || '별이 지는 학교' },
   { n: 3, name: '해오름 모텔', file: 'motel.html', key: 'nightschool_ch3b', at: (f) => ({ search: '도윤이를 찾아서', together: '504호', finale: '탈출' })[f.phase] || '도착' },
+  { n: 4, name: '막차', file: 'subway.html', key: 'nightschool_ch4', at: (f) => f.actName || '없는역' },
+  { n: 5, name: '싼 방', file: 'room.html', key: 'nightschool_ch5', at: (f) => f.at || '새벽 3시' },
 ];
 const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };

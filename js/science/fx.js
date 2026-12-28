@@ -80,7 +80,7 @@ export function initFx(ctx) {
 /* ---------- 이면세계에서만 보이는 낙서·의자 ---------- */
 function buildDecals() {
   const words = [['내가 먼저 봤어'], ['강하람', '서윤재'], ['2등', '2등', '2등', '3등'], ['한 칸만 더 있었으면'], ['왜 말 안 했어'], ['서윤재'], ['월요일에 말할게'], ['지우지 마'], ['11/3'], ['나도 있었는데']];
-  const base = (map) => new THREE.MeshLambertMaterial({ map, transparent: true, alphaTest: 0.2, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 });
+  const base = (map) => new THREE.MeshLambertMaterial({ map, transparent: true, alphaTest: 0.2, polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -6 });
   const mk = (w, i) => { const sz = 20, wd = Math.ceil(Math.max(...w.map(q => widthOf(q, sz, { seed: i + 3 }))) + 14), h = w.length * 24 + 10, col = i % 3 ? '18,14,18' : '150,150,142', t = textTexture(wd, h, null, (c) => { c.clearRect(0, 0, wd, h); w.forEach((q, k) => { write(c, q, 6 + k * 2, 4 + k * 24, sz, { seed: i + 3 + (w[k] === w[0] ? k * 5 : k), color: col, w: 1.7, wob: 1.3 }); }); if (w[1] === '서윤재') { c.fillStyle = `rgba(${col},.9)`; for (let k = 0; k < 5; k++) for (let x = 6; x < wd - 10; x++) if (R() < .8) c.fillRect(x, 36 + k * 3 + Math.sin(x * .5 + k) * 2 | 0, 1, 1); } }); return [base(t), wd / 74, h / 74]; };
   const mats = words.map(mk), hand = base(textTexture(16, 18, null, (c) => { c.clearRect(0, 0, 16, 18); c.fillStyle = 'rgba(24,14,14,.8)'; c.fillRect(4, 8, 8, 8); for (let i = 0; i < 4; i++) c.fillRect(4 + i * 2, 1 + Math.abs(i - 1.5) * 1.5, 1, 8); c.fillRect(1, 9, 3, 2); for (let i = 0; i < 40; i++) c.clearRect(R() * 16 | 0, R() * 18 | 0, 1, 1); }));
   let n = 0; const used = [];
@@ -117,7 +117,7 @@ let live = null, stick = null;
 function buildChalk() {
   chalkCv = document.createElement('canvas'); chalkCv.width = BW; chalkCv.height = BH; chalkTx = new THREE.CanvasTexture(chalkCv); chalkTx.magFilter = chalkTx.minFilter = THREE.NearestFilter; chalkTx.colorSpace = THREE.SRGBColorSpace; chalkTx.generateMipmaps = false;
   const F = frameOf('1-3 교실', 1);
-  chalkMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.96, 1.16), new THREE.MeshLambertMaterial({ map: chalkTx, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 })); chalkMesh.position.copy(F.pt(0.04, BOARD_S, 1.5)); chalkMesh.rotation.y = F.th + Math.PI / 2; chalkMesh.userData.floor = 1; S.add(chalkMesh); chalkMesh.updateMatrixWorld(true); show(chalkMesh, false); chalkMesh.renderOrder = 2;
+  chalkMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.96, 1.16), new THREE.MeshLambertMaterial({ map: chalkTx, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -6 })); chalkMesh.position.copy(F.pt(0.04, BOARD_S, 1.5)); chalkMesh.rotation.y = F.th + Math.PI / 2; chalkMesh.userData.floor = 1; S.add(chalkMesh); chalkMesh.updateMatrixWorld(true); show(chalkMesh, false); chalkMesh.renderOrder = 2;
   stick = new THREE.Mesh(new THREE.CylinderGeometry(.011, .011, .075, 6), col(0xc8c8c0)); stick.userData.dynamic = true; stick.castShadow = true; S.add(stick); stick.visible = false;
 }
 const onBoard = (x, y, out = .03) => chalkMesh.localToWorld(V3((x / BW - .5) * 1.96, (.5 - y / BH) * 1.16, out));

@@ -35,6 +35,7 @@ export function addRoom(f, name, x0, z0, x1, z1, floorTex = 'hall', wallTex = 'w
 }
 // 복도쪽 벽(z0~z1 = 10~10.5 등) 위에 미닫이 문. x0~x1 폭
 export function addDoor(f, x0, z0, x1, z1, opts = {}) {
+  x0 = ci(x0) * C; x1 = ci(x1) * C; z0 = ci(z0) * C; z1 = ci(z1) * C;      // 벽 칸에 딱 맞춘다 (어긋나면 문 옆이 뚫리고 문 위가 겹친다)
   const d = { id: doors.length, f, x0, z0, x1, z1, open: 0, target: 0, locked: opts.locked || null, kind: opts.kind || 'class', name: opts.name || '문', room: opts.room, cells: [] };
   for (let j = ci(z0); j < ci(z1); j++) for (let i = ci(x0); i < ci(x1); i++) {
     grid[f][idx(i, j)] = DOOR; doorAt[f][idx(i, j)] = d.id; d.cells.push(idx(i, j));
@@ -306,7 +307,7 @@ export function buildShell(B) {
       if (f < NF - 1 && t !== STAIR) {
         for (const [di, dj] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
           const ni = i + di, nj = j + dj;
-          if (ni < 0 || nj < 0 || ni >= W || nj >= H || grid[f][idx(ni, nj)] !== STAIR || !stairTopBelow(f, (ni + 0.5) * C, (nj + 0.5) * C)) continue;
+          if (ni < 0 || nj < 0 || ni >= W || nj >= H || grid[f][idx(ni, nj)] !== STAIR || !stairTopBelow(f, (ni + 0.5) * C, (nj + 0.5) * C) || t === DOOR && !doors[doorAt[f][idx(i, j)]]?.noLintel) continue;      // 문 위는 인방이 이미 있다
           const a = base + CEIL, b = base + FH;
           if (dj === 1) B.quad('wall', [x1, a, z1], [x0, a, z1], [x0, b, z1], [x1, b, z1], [0, 0, 1], [[0, 0.9], [1, 0.9], [1, 1], [0, 1]], true);
           if (dj === -1) B.quad('wall', [x0, a, z0], [x1, a, z0], [x1, b, z0], [x0, b, z0], [0, 0, -1], [[0, 0.9], [1, 0.9], [1, 1], [0, 1]], true);

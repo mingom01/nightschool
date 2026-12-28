@@ -28,7 +28,7 @@ export function dressSchool(B, scene, mats, inter) {
   for (let f = 0; f < NF; f++) {
     const b = f * FH; let n = 0;
     for (let x = 8.5; x < 56 && n < 3; x += .5) if (span(f, x - 1.05, x + 1.05) && ![0, 1, 2, 3, 4].some(k => Math.abs(6 + k * 11 - x) < 3) && !inter.some(o => o.f === f && Math.abs(o.pos.x - x) < 1.6 && Math.abs(o.pos.z - 10.6) < 1)) { face(cork(f * 3 + n), 1.9, .92, x, b + 1.62, 10.52, 0); n++; x += 13; }
-    B.box('steel', 30.5, b + 2.98, 13.2, 59, .1, .1); B.box('rust', 30.5, b + 2.9, 13.33, 59, .07, .07); for (let x = 5; x < 60; x += 7) B.box('dark', x, b + 3.08, 13.25, .05, .24, .3);
+    B.box('steel', 30.5, b + 2.98, 13.2, 59, .1, .1); B.box('rust', 30.5, b + 2.9, 13.33, 59, .07, .07); for (let x = 5; x < 60; x += 7) B.box('dark', x, b + 3.06, 13.25, .05, .24, .3);
     if (free(f, 43, 13.2, .5, .4)) { cyl(f % 2 ? 'steel' : 'navy', .16, .28, 43, b + .14, 13.2); B.box('wood', 43.05, b + .7, 13.3, .03, 1.3, .03, .1); flat('drip', 1.3, 1, 42.4, f, 12.8, f); }
   }
 

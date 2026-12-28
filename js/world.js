@@ -289,7 +289,7 @@ function nurseRoom(B, scene, mats, r) {
   const f = r.f, b = f * FH;
   for (let k = 0; k < 3; k++) {
     const x = 2 + k * 2.6;
-    B.box('legs', x, b + 0.3, 2.0, 0.95, 0.6, 1.9); B.box('bed', x, b + 0.62, 2.0, 0.95, 0.06, 1.9); B.box('white', x, b + 0.7, 1.25, 0.6, 0.1, 0.3);
+    B.box('legs', x, b + 0.3, 2.0, 0.95, 0.6, 1.9); B.box('bed', x, b + 0.62, 2.0, 0.97, 0.06, 1.92); B.box('white', x, b + 0.7, 1.25, 0.6, 0.1, 0.3);
     addCollider(f, x - 0.5, 1.05, x + 0.5, 2.95);
     const cur = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.8), mats.curtain);
     cur.position.set(x + 1.2, b + 1.05, 2.0); cur.rotation.y = Math.PI / 2; scene.add(cur);
@@ -665,7 +665,7 @@ function buildRoof(scene, mats, T) {
   const g = new THREE.Group(), y = NF * FH;
   const B = new Batch();
   B.box('concrete', 30.5, y - 0.1, 11, 61, 0.2, 22, 0, 0.5, 16);
-  for (const [cx, cz, sx, sz] of [[30.5, 0.15, 61, 0.3], [30.5, 21.85, 61, 0.3], [0.15, 11, 0.3, 22], [60.85, 11, 0.3, 22]]) B.box('concrete', cx, y + 0.5, cz, sx, 1.0, sz, 0, 0.5);
+  for (const [cx, cz, sx, sz] of [[30.5, 0.15, 61, 0.3], [30.5, 21.85, 61, 0.3], [0.15, 11, 0.3, 21.4], [60.85, 11, 0.3, 21.4]]) B.box('concrete', cx, y + 0.5, cz, sx, 1.0, sz, 0, 0.5);
   B.box('wallDark', 4, y + 1.3, 17.8, 7, 2.6, 7.5, 0, 1);         // 계단실
   B.box('metal', 46, y + 1.2, 17, 3, 2.4, 3);                      // 물탱크
   B.box('legs', 52, y + 2, 19, 0.06, 4, 0.06);                     // 안테나

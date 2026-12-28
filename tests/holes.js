@@ -1,0 +1,12 @@
+// 뚫려 보이는 곳 찾기: 벽 뒷면이나 허공이 먼저 보이는 화소를 센다
+// const h = await import('/tests/holes.js'); h.sweep(__ns, [[x, y, z], ...], {pre})  → 구멍이 큰 순서
+import * as THREE from '../lib/three.module.min.js';
+const vs = 'void main(){ vec4 p = vec4(position, 1.0);\n#ifdef USE_INSTANCING\n p = instanceMatrix * p;\n#endif\n gl_Position = projectionMatrix * modelViewMatrix * p; }';
+const one = new THREE.ShaderMaterial({ side: THREE.DoubleSide, vertexShader: vs, fragmentShader: 'void main(){ gl_FragColor = gl_FrontFacing ? vec4(0.,1.,0.,1.) : vec4(1.,0.,0.,1.); }' }), two = new THREE.ShaderMaterial({ side: THREE.DoubleSide, vertexShader: vs, fragmentShader: 'void main(){ gl_FragColor = vec4(0.,1.,0.,1.); }' }), cam = new THREE.PerspectiveCamera(80, 1.4, .06, 400), W = 84, H = 60, rt = new THREE.WebGLRenderTarget(W, H), buf = new Uint8Array(W * H * 4);
+export function shot(N, p, yaw, pitch) {
+  const { scene, renderer } = N, L = []; cam.position.set(p[0], p[1], p[2]); cam.rotation.set(pitch, yaw, 0, 'YXZ'); cam.updateMatrixWorld();
+  scene.traverseVisible(o => { if (!o.isMesh) return; const m = Array.isArray(o.material) ? o.material[0] : o.material; L.push([o, o.material, o.visible]); if (m.transparent || m.isShaderMaterial) o.visible = false; else o.material = m.side === THREE.DoubleSide ? two : one; });
+  const bg = scene.background, fg = scene.fog; scene.background = new THREE.Color(0, 0, 1); scene.fog = null; const sh = renderer.shadowMap.enabled; renderer.shadowMap.enabled = false; renderer.setRenderTarget(rt); renderer.render(scene, cam); renderer.readRenderTargetPixels(rt, 0, 0, W, H, buf); renderer.setRenderTarget(null); renderer.shadowMap.enabled = sh; scene.background = bg; scene.fog = fg; for (const [o, m, v] of L) { o.material = m; o.visible = v; }
+  let r = 0, b = 0, sx = 0, sy = 0; for (let i = 0; i < W * H; i++) { const R = buf[i * 4] > 100, B = buf[i * 4 + 2] > 100; if (R) r++; if (B) b++; if (R || B) { sx += i % W; sy += i / W | 0; } } const n = r + b; return { r, b, n, cx: n ? sx / n / W : 0, cy: n ? 1 - sy / n / H : 0 };
+}
+export function sweep(N, pts, { pre = () => { }, yaws = 6, pitch = [0, .5], min = 12 } = {}) { const out = []; for (const p of pts) { pre(p); for (let k = 0; k < yaws; k++) for (const q of pitch) { const a = k / yaws * Math.PI * 2, s = shot(N, p, a, q); if (s.n >= min) out.push({ p, yaw: Math.round(a * 57.3), pitch: Math.round(q * 57.3), ...s }); } } return out.sort((a, b) => b.n - a.n); }

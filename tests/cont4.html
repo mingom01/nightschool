@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><title>이어하기 점검</title><body style="margin:0;background:#111;color:#ccc"><pre id="o"></pre><iframe id="f" style="width:640px;height:480px;border:0"></iframe>
+<script type="module">
+// 저장 단계마다 iframe 으로 4장을 새로 켜고 이어하기를 눌러 본다. 결과는 window.OUT
+const K = 'nightschool_ch4', S = JSON.parse(window.name || '{}'), f = document.getElementById('f'); window.OUT = []; const old = localStorage.getItem(K);
+for (const [n, s] of Object.entries(S)) { if (!s) continue; localStorage.setItem(K, s); await new Promise(r => { f.onload = r; f.src = '/subway.html?' + n; }); const w = f.contentWindow; try { const el = w.document.createElement('script'); el.type = 'module'; el.textContent = `import('/tests/t4.js').then(async m => { window.m = m; window.R = await m.cont(); }).catch(e => window.R = e.stack);`; w.document.head.append(el); for (let i = 0; i < 100 && !w.R; i++) await new Promise(r => setTimeout(r, 200)); OUT.push([n, JSON.parse(s).obj || '', JSON.stringify(w.R)]); } catch (e) { OUT.push([n, String(e)]); } o.textContent = OUT.map(x => x.join(' | ')).join('\n'); }
+if (old === null) localStorage.removeItem(K); else localStorage.setItem(K, old); f.src = 'about:blank'; window.DONE = 1;
+</script>

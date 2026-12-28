@@ -17,7 +17,7 @@ export function initMirrors(ctx) {
       fragmentShader: `uniform sampler2D tR, tB; uniform float on, w, red; varying vec4 vR; varying vec2 vUv;
         void main(){ vec3 b = texture2D(tB, vUv * vec2(max(1.0, floor(w)), 1.0)).rgb; vec3 r = texture2DProj(tR, vR).rgb; vec3 c = mix(b * 0.18, r * 0.86 + b * 0.05, on);
           c = mix(c, c * vec3(1.0, 0.72, 0.7), red); float e = min(min(vUv.x * w, (1.0 - vUv.x) * w), min(vUv.y, 1.0 - vUv.y)); c *= smoothstep(0.0, 0.03, e) * 0.35 + 0.65; gl_FragColor = vec4(c, 1.0); }`,
-      polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4,
+      polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -6,
     });
     list.push({ mesh, mat, seen: 0 });
   }

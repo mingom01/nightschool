@@ -3,7 +3,7 @@ import { CHAPTERS, progress, isDone } from './chapters.js';
 import { DIFF, DIFF_PRESETS } from './monster.js';
 
 const $ = (id) => document.getElementById(id), me = CHAPTERS.find(c => c.n === +document.body.dataset.ch) || CHAPTERS[0], root = $('title');
-const KEYS = [['W A S D', '이동'], ['Shift', '달리기'], ['C', '웅크리기'], ['F', '손전등'], ['E', '살펴보기, 숨기'], ['M', '안내도 (누르고 있기)'], ['J', '수첩'], ...(me.n === 2 ? [['H', '힌트']] : me.n === 3 ? [['Q', '도윤이 부르기']] : [])];
+const KEYS = [['W A S D', '이동'], ['Shift', '달리기'], ['C', '웅크리기'], ['F', '손전등'], ['E', me.n === 5 ? '살펴보기' : '살펴보기, 숨기'], ...(me.n === 5 ? [['Space', '누워서 눈 감기']] : [['M', '안내도 (누르고 있기)']]), ['J', '수첩'], ...(me.n === 2 ? [['H', '힌트']] : me.n === 3 ? [['Q', '도윤이 부르기']] : [])];
 const keyTable = KEYS.map(([k, t]) => `<div><i>${k}</i>${t}</div>`).join('');
 
 const css = document.createElement('style');

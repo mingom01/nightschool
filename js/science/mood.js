@@ -35,7 +35,7 @@ export function initMood(ctx) {
 }
 // 창문마다 안쪽 바닥에 떨어지는 달빛
 function moon() {
-  moonM = new THREE.MeshBasicMaterial({ color: 0x232c3c, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, side: THREE.DoubleSide });
+  moonM = new THREE.MeshBasicMaterial({ color: 0x232c3c, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, vertexColors: true, polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -6, side: THREE.DoubleSide });
   const inside = (f, i, j) => { if (i < 0 || j < 0 || i >= W || j >= H) return null; const g = grid[f][idx(i, j)]; if (g !== OPEN) return null; const r = rooms[roomAt[f][idx(i, j)]]; return r && !r.outdoor && !r.noCeil && !/복도|홀|화장실|카페|암실/.test(r.name) ? r : null; };
   const outside = (f, i, j) => { if (i < 0 || j < 0 || i >= W || j >= H) return true; const g = grid[f][idx(i, j)]; if (g === AIR) return true; const k = roomAt[f][idx(i, j)]; return k < 0 ? g !== WALL && g !== WIN : !!rooms[k].outdoor; };
   for (let f = 0; f < 3; f++) {

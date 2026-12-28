@@ -17,7 +17,7 @@ function add(kind, x, y, z, label, data = {}) {
   inter.push(o); return o;
 }
 function plane(parent, mat, w, h, x, y, z, rotY = 0, rotX = 0) {
-  if (!mat.polygonOffset) { mat.polygonOffset = true; mat.polygonOffsetFactor = -2; mat.polygonOffsetUnits = -4; }
+  if (!mat.polygonOffset) { mat.polygonOffset = true; mat.polygonOffsetFactor = 0; mat.polygonOffsetUnits = -6; }
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
   m.position.set(x, y, z); m.rotation.set(rotX, rotY, 0, 'YXZ'); m.receiveShadow = true; parent.add(m); return m;
 }
@@ -81,18 +81,18 @@ export function buildWorld(scene, T) {
   for (let f = GF + 1; f <= GF + 3; f++) {
     const fl = f - GF + 1;
     for (let k = 0; k < 8; k++) {
-      const x0 = 11.5 + k * 6.625, name = `${fl}0${k + 1}호`;
-      guestRoom(B, scene, mats, T, f, name, x0, x0 + 6.125, 'S', { tv: fl === 3 && k === 2, tub: (fl + k) % 3 === 0, homeless: fl === 3 && k === 5, graffiti: (fl * 7 + k) % 4 === 0, messy: (fl + k) % 2 === 0 });
+      const raw = 11.5 + k * 6.625, x0 = snap(raw), name = `${fl}0${k + 1}호`;
+      guestRoom(B, scene, mats, T, f, name, x0, snap(raw + 6.125), 'S', { tv: fl === 3 && k === 2, tub: (fl + k) % 3 === 0, homeless: fl === 3 && k === 5, graffiti: (fl * 7 + k) % 4 === 0, messy: (fl + k) % 2 === 0 });
     }
     for (let k = 0; k < 5; k++) {
-      const x0 = 22 + k * 7.1, num = 9 + k;
+      const raw = 22 + k * 7.1, x0 = snap(raw), num = 9 + k;
       if (k === 4 && (fl === 2 || fl === 4)) {   // 린넨실
-        const r = addRoom(f, `${fl}층 린넨실`, x0, 25.5, x0 + 6.6, 34.5, 'concrete', 'wallBare');
+        const r = addRoom(f, `${fl}층 린넨실`, x0, 25.5, snap(raw + 6.6), 34.5, 'concrete', 'wallBare');
         addDoor(f, x0 + 0.5, 25, x0 + 1.5, 25.5, { name: '린넨실', room: r });
         linenRoom(B, scene, mats, T, r, fl === 4);
         continue;
       }
-      guestRoom(B, scene, mats, T, f, `${fl}${num < 10 ? '0' : ''}${num}호`, x0, x0 + 6.6, 'N', { tub: k === 1, graffiti: k === 3 && fl === 2, messy: k % 2 === 1 });
+      guestRoom(B, scene, mats, T, f, `${fl}${num < 10 ? '0' : ''}${num}호`, x0, snap(raw + 6.6), 'N', { tub: k === 1, graffiti: k === 3 && fl === 2, messy: k % 2 === 1 });
     }
   }
 
@@ -152,7 +152,7 @@ export function buildWorld(scene, T) {
     if (d.kind === 'shutter') {
       // 말려 올라가는 철제 셔터
       const g = new THREE.Group(); g.position.set(d.x0 + w / 2, base, zc); scene.add(g);
-      const m = new THREE.Mesh(new THREE.BoxGeometry(w, 2.6, 0.08), mats.shutter); m.position.y = 1.3; g.add(m);
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w - 0.02, 2.6, 0.08), mats.shutter); m.position.y = 1.3; g.add(m);
       const box = new THREE.Mesh(new THREE.BoxGeometry(w + 0.2, 0.3, 0.3), mats.metal); box.position.y = 2.75; g.add(box);
       d.mesh = g; d.roll = m;
       add('door', d.x0 + w / 2, base + 1.2, zc - 0.3, d.name, { door: d });
@@ -252,6 +252,7 @@ function doorTex(T, d) {
 }
 
 /* ---------- 객실 ---------- */
+const snap = (x) => Math.round(x / C) * C;      // 방 크기를 벽 칸에 맞춘다
 function guestRoom(B, scene, mats, T, f, name, x0, x1, side, o = {}) {
   const b = f * FH;
   const zA = side === 'S' ? 11.5 : 25.5, zB = side === 'S' ? 21.5 : 34.5, d = zB - zA;
@@ -480,7 +481,7 @@ function kitchenProps(B, scene, mats, r) {
   const b = GF * FH;
   for (const [x, z] of [[37.5, 28.5], [40.5, 28.5], [37.5, 31.5], [40.5, 31.5]]) { B.box('deskTop', x, b + 0.38, z, 1.2, 0.76, 1.2); addCollider(GF, x - 0.6, z - 0.6, x + 0.6, z + 0.6); }
   B.box('metal', 44.4, b + 0.45, 30, 1.0, 0.9, 8.5); addCollider(GF, 43.9, 25.8, 45, 34.3);
-  B.box('white', 44.4, b + 1.0, 33.6, 1.0, 2.0, 1.0);
+  B.box('white', 44.39, b + 1.0, 33.6, 1.04, 2.0, 1.0);
   B.box('dark', 35.6, b + 1.5, 34.4, 1.0, 0.6, 0.15);
   props.kitchen = r;
 }
@@ -488,7 +489,7 @@ function kitchenProps(B, scene, mats, r) {
 function basementProps(B, scene, mats, T, R) {
   // 주차장: 기둥 + 버려진 차
   const b1 = (GF - 1) * FH, b2 = 0;
-  for (let x = 22; x < 56; x += 6) for (const z of [14, 19]) { B.box('concrete', x, b1 + 1.6, z, 0.6, 3.2, 0.6); addCollider(GF - 1, x - 0.3, z - 0.3, x + 0.3, z + 0.3); }
+  for (let x = 22; x < 56; x += 6) for (const z of [14, 19]) { B.box('concrete', x, b1 + 1.55, z, 0.6, 3.1, 0.6); addCollider(GF - 1, x - 0.3, z - 0.3, x + 0.3, z + 0.3); }
   for (const [x, z, a] of [[26, 16.5, 0.1], [44, 16.8, -0.15]]) {
     B.box('car', x, b1 + 0.55, z, 4.2, 0.7, 1.8, a); B.box('car', x - 0.2, b1 + 1.15, z, 2.2, 0.55, 1.6, a);
     for (const [dx, dz] of [[-1.4, -0.85], [1.4, -0.85], [-1.4, 0.85], [1.4, 0.85]]) B.box('tire', x + dx, b1 + 0.3, z + dz, 0.6, 0.6, 0.2, a);
@@ -691,7 +692,7 @@ function storyProps(B, scene, mats, T) {
   B.box('paper', 41.0, b0 + 0.03, 24.3, 0.22, 0.02, 0.3, 0.4);
   note(41.0, b0 + 0.3, 24.3, '구겨진 종이', '<b>2010. 1. 9.</b> (사장 글씨)\n\n밤마다 그 여자가 내 방문을 두드린다.\n벽 속에서 망치 소리가 난다. 내가 친 소리가, 나한테.\n\n강 경위는 걱정 말라고 했다. 아무도 안 찾을 거라고.\n그런데 그 애가 웃는다. 계속 웃는다.\n\n하은아. 아저씨는 그냥 네가 <b>여기 있었으면</b> 했어.\n\n(뒤는 검게 번져 읽을 수 없다)', { noose: true });
   // 4층 린넨실: 신문 기사
-  const r4 = { x0: 22 + 4 * 7.1, z1: 34.5 }, b4 = (GF + 3) * FH;
+  const r4 = { x0: snap(22 + 4 * 7.1), z1: 34.5 }, b4 = (GF + 3) * FH;
   const np = textTexture(40, 52, '#cfc6aa', (g) => { g.fillStyle = '#2a2a2a'; g.fillRect(3, 3, 34, 5); for (let y = 12; y < 50; y += 3) g.fillRect(3, y, y % 9 ? 34 : 20, 1); g.fillStyle = '#5a5a5a'; g.fillRect(24, 14, 13, 12); });
   plane(scene, new THREE.MeshLambertMaterial({ map: np }), 0.4, 0.52, r4.x0 + 4.1, b4 + 1.55, r4.z1 - 0.03, Math.PI);
   note(r4.x0 + 4.1, b4 + 1.5, r4.z1 - 0.25, '신문 기사', '<b>○○일보 2010년 1월 12일: 사회면 귀퉁이</b>\n\n<b>폐업 모텔 사장, 숨진 채 발견</b>\n9일 ○○시 해오름 모텔 지하에서 사장 최모(52) 씨가 숨진 채 발견됐다.\n경찰은 사업 실패를 비관한 것으로 보고 있다.\n\n한편 이 모텔에 장기 투숙하던 윤모(31) 씨 모녀는\n지난달 말부터 연락이 끊겼으나, 경찰은 <b>"숙박비를 내지 않고\n떠난 것으로 보인다"</b>며 수사하지 않기로 했다.\n\n담당: ○○경찰서 강○○ 경위\n\n(기사 옆 여백에 볼펜으로) <b>거짓말이다. 나는 들었다.</b>  - 박종수', { news: true });
@@ -703,7 +704,7 @@ function storyProps(B, scene, mats, T) {
   // 2층 복도: 도윤이 휴대폰 (바닥, 화면이 켜져 있음)
   const b2 = (GF + 1) * FH, ph = new THREE.Group();
   const pb = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.012, 0.16), mats.tv); ph.add(pb);
-  const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.065, 0.13), new THREE.MeshBasicMaterial({ color: 0x6a8ac0 })); scr.rotation.x = -Math.PI / 2; scr.position.y = 0.007; ph.add(scr);
+  const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.065, 0.13), new THREE.MeshBasicMaterial({ color: 0x6a8ac0 })); scr.rotation.x = -Math.PI / 2; scr.position.y = 0.01; ph.add(scr);
   ph.position.set(41.5, b2 + 0.01, 23.9); ph.rotation.y = 0.6; scene.add(ph);
   props.dphone = { x: 41.5, y: b2 + 0.2, z: 23.9, screen: scr };
   add('dphone', 41.5, b2 + 0.15, 23.9, '휴대폰', { mesh: ph });

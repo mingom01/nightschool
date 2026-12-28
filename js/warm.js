@@ -12,12 +12,14 @@ export function lightPool(scene, keep = [], n = 4) {
   collect(); let t = 0;
   return {
     src, slots, collect,
+    snap() { for (const q of slots) { q.s = null; q.w = 0; } this.hard = true; },      // 순간이동 뒤: 서서히 켜지지 않고 바로
     update(cam, dt) {
       if ((t += dt) > 2) { t = 0; if (scene.userData.newLights) { scene.userData.newLights = false; collect(); } }
       for (const s of src) { s.on = s.o.intensity > 0.001 && shown(s.o); if (!s.on) continue; s.o.getWorldPosition(v); s.x = v.x; s.y = v.y; s.z = v.z; s.d = Math.hypot(v.x - cam.position.x, (v.y - cam.position.y) * 2.5, v.z - cam.position.z) - s.o.distance; }
       const want = src.filter(s => s.on && s.d < 26).sort((a, b) => a.d - b.d).slice(0, n), k = Math.min(1, dt * 6);
       for (const q of slots) { if (q.s && (!want.includes(q.s))) { q.w -= k; if (q.w <= 0 || !q.s.on) { q.s = null; q.w = 0; } } else if (q.s) q.w = Math.min(1, q.w + k); }
-      for (const s of want) if (!slots.some(q => q.s === s)) { const q = slots.find(q => !q.s); if (q) { q.s = s; q.w = s.d > 6 ? 0 : .5; } }
+      for (const s of want) if (!slots.some(q => q.s === s)) { const q = slots.find(q => !q.s); if (q) { q.s = s; q.w = this.hard ? 1 : s.d > 6 ? 0 : .5; } }
+      this.hard = false;
       for (const q of slots) { const l = q.l; if (!q.s) { l.intensity = 0; continue; } const o = q.s.o; l.position.set(q.s.x, q.s.y, q.s.z); l.color.copy(o.color); l.distance = o.distance; l.decay = o.decay; l.intensity = o.intensity * q.w; }
     },
   };

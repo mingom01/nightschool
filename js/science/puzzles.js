@@ -161,18 +161,22 @@ const TYPES = {
   },
   /* 음성 복원: 손잡이 네 개로 파형 맞추기 */
   wave: {
-    help: '← → 손잡이 · ↑ ↓ 돌리기 · [Space] 재생',
-    init(s, p) { s.i = 0; s.v = p.answer.map(() => 1); },
-    f: (v, x) => v[1] * 9 * Math.sin(x * v[0] * 0.022) + v[3] * 7 * Math.sin(x * v[2] * 0.061 + 1),
+    help: '← → 손잡이 고르기 · ↑ ↓ 돌리기 · [Space] 재생',
+    init(s, p) { s.i = 0; s.v = p.answer.map(() => 1); s.msg = ''; },
+    // hi 0 = 저음 물결만, 1 = 고음 물결만
+    f: (v, x, hi) => hi ? v[3] * 13 * Math.sin(x * v[2] * 0.03 + 1) : v[1] * 13 * Math.sin(x * v[0] * 0.022),
     draw(s, p, t) {
-      txt('휴대폰에 남은 소리 (잡음 섞임)', 20, 24, DIM, 11); txt('걸러 낸 소리', 20, 164, DIM, 11);
-      const r = rng(9 + (t * 8 | 0)); g.strokeStyle = '#6a8a9a'; g.lineWidth = 1; g.beginPath(); for (let x = 0; x < 520; x += 2) { const y = 88 + TYPES.wave.f(p.answer, x) + (r() - 0.5) * 9; x ? g.lineTo(20 + x, y) : g.moveTo(20, y); } g.stroke();
-      g.strokeStyle = '#c8a040'; g.beginPath(); for (let x = 0; x < 520; x += 2) { const y = 226 + TYPES.wave.f(s.v, x); x ? g.lineTo(20 + x, y) : g.moveTo(20, y); } g.stroke();
-      ['저음 주파수', '저음 세기', '고음 주파수', '고음 세기'].forEach((n, i) => { const x = 85 + i * 130; dot(x, 318, 20, i === s.i ? '#4a4436' : '#2a2720'); const a = -2.2 + s.v[i] / p.max * 4.4; line(x, 318, x + Math.sin(a) * 17, 318 - Math.cos(a) * 17, '#ffe0a0', 3); txt(n, x, 356, i === s.i ? INK : DIM, 11, 'center'); txt(String(s.v[i]), x + 30, 322, INK, 12); });
+      const hi = s.i > 1 ? 1 : 0, F = TYPES.wave.f, r = rng(9 + (t * 8 | 0)), ok = [0, 1].map(k => s.v[k * 2] === p.answer[k * 2] && s.v[k * 2 + 1] === p.answer[k * 2 + 1]);
+      txt(hi ? '고음만 보는 중' : '저음만 보는 중', 20, 24, INK, 13); line(300, 20, 326, 20, '#7fb0c8', 3); txt('휴대폰 소리', 332, 24, DIM, 11); line(420, 20, 446, 20, '#e0b040', 3); txt('내가 맞춘 소리', 452, 24, DIM, 11);
+      rect(20, 36, 520, 180, '#100f0d', '#3a3629'); line(20, 126, 540, 126, '#2a2720', 1);
+      g.strokeStyle = '#7fb0c8'; g.lineWidth = 3; g.beginPath(); for (let x = 0; x < 520; x += 2) { const y = 126 + F(p.answer, x, hi) + (r() - 0.5) * 4; x ? g.lineTo(20 + x, y) : g.moveTo(20, y); } g.stroke();
+      g.strokeStyle = '#e0b040'; g.lineWidth = 2; g.beginPath(); for (let x = 0; x < 520; x += 2) { const y = 126 + F(s.v, x, hi); x ? g.lineTo(20 + x, y) : g.moveTo(20, y); } g.stroke();
+      ['저음', '고음'].forEach((n, k) => { const x = 150 + k * 260; dot(x - 42, 244, 6, ok[k] ? '#6fc06a' : '#3a3629'); txt(ok[k] ? n + ' 맞음' : n + ' 안 맞음', x - 28, 249, ok[k] ? '#8fd08a' : DIM, 12); });
+      ['저음 촘촘하게', '저음 높게', '고음 촘촘하게', '고음 높게'].forEach((n, i) => { const x = 85 + i * 130; dot(x, 300, 20, i === s.i ? '#4a4436' : '#2a2720'); const a = -2.2 + s.v[i] / p.max * 4.4; line(x, 300, x + Math.sin(a) * 17, 300 - Math.cos(a) * 17, '#ffe0a0', 3); txt(n, x, 340, i === s.i ? INK : DIM, 11, 'center'); txt(String(s.v[i]), x + 30, 304, INK, 12); });
     },
     key(k, s, p) {
       if (k === 'L' || k === 'R') { s.i = (s.i + (k === 'R' ? 1 : 3)) % 4; return 'mv'; }
-      if (k === 'U') { s.v[s.i] = Math.min(p.max, s.v[s.i] + 1); return 'mv'; } if (k === 'D') { s.v[s.i] = Math.max(0, s.v[s.i] - 1); return 'mv'; }
+      if (k === 'U') { s.v[s.i] = Math.min(p.max, s.v[s.i] + 1); return 'mv'; } if (k === 'D') { s.v[s.i] = Math.max(1, s.v[s.i] - 1); return 'mv'; }
       if (k === 'OK') return s.v.every((v, i) => v === p.answer[i]) ? 'ok' : 'bad';
     },
   },

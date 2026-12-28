@@ -78,7 +78,7 @@ function buildMonitors(scene) {
   const mat = new THREE.MeshBasicMaterial({ map: tex });
   const b = 3 * FH;
   for (let cx = 4; cx < 16; cx += 2.6) for (const cz of [2.5, 5.2, 7.9]) for (const dx of [-0.55, 0.55]) {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.3), mat); m.position.set(cx + dx, b + 1.02, cz + 0.11); m.rotation.y = Math.PI; m.visible = false; scene.add(m); monitors.push(m);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.3), mat); m.position.set(cx + dx, b + 1.02, cz + 0.103); m.rotation.y = Math.PI; m.visible = false; scene.add(m); monitors.push(m);
   }
   monitors.sort(() => Math.random() - 0.5);
 }
